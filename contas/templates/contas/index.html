@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contas a Pagar</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #1a73e8;
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        header h1 { font-size: 1.6rem; font-weight: 600; }
+
+        .container {
+            max-width: 720px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: #1a73e8;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus { border-color: #1a73e8; }
+
+        .input-prefix {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .input-prefix:focus-within { border-color: #1a73e8; }
+
+        .input-prefix span {
+            padding: 10px 10px;
+            background: #f5f5f5;
+            color: #666;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .input-prefix input {
+            border: none !important;
+            border-radius: 0 !important;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .input-prefix input:focus { outline: none; }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.85; }
+
+        .btn-primary {
+            background: #1a73e8;
+            color: #fff;
+            align-self: flex-end;
+        }
+
+        .btn-success {
+            background: #34a853;
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: #f9ab00;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: #ea4335;
+            color: #fff;
+        }
+
+        #mensagem {
+            color: #ea4335;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .conta-lista { list-style: none; }
+
+        .conta-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .conta-item:last-child { border-bottom: none; }
+
+        .conta-info { flex: 1; }
+
+        .conta-descricao {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .conta-detalhes {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .conta-valor {
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0 16px;
+            white-space: nowrap;
+        }
+
+        .conta-valor.pendente { color: #ea4335; }
+        .conta-valor.paga { color: #34a853; }
+
+        .conta-acoes {
+            display: flex;
+            gap: 6px;
+        }
+
+        .conta-acoes .btn {
+            padding: 6px 12px;
+            font-size: 0.78rem;
+        }
+
+        .conta-item.paga .conta-descricao {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        .conta-item.paga .conta-detalhes { color: #bbb; }
+
+        .vazio {
+            text-align: center;
+            color: #aaa;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-paga { background: #e6f4ea; color: #34a853; }
+        .badge-pendente { background: #fce8e6; color: #ea4335; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>ContaFácil</h1>
+        <p style="font-size:0.85rem;opacity:0.8;margin-top:4px;">Gerenciador de Contas a Pagar</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Nova conta</h2>
+            <form id="formulario">
+                <div class="form-row">
+                    <div class="form-group" style="flex:2">
+                        <label for="descricao">Descrição</label>
+                        <input type="text" id="descricao" placeholder="Ex: Conta de luz">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top:10px">
+                    <div class="form-group">
+                        <label for="valor">Valor</label>
+                        <div class="input-prefix">
+                            <span>R$</span>
+                            <input type="number" id="valor" placeholder="150,00" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vencimento">Vencimento</label>
+                        <input type="date" id="vencimento">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cadastrar</button>
+                </div>
+            </form>
+            <p id="mensagem"></p>
+        </div>
+
+        <div class="card">
+            <h2>Contas cadastradas</h2>
+            <ul class="conta-lista" id="lista"></ul>
+        </div>
+    </div>
+
+    <script>
+        const API = "/api/contas/";
+        const lista = document.getElementById("lista");
+        const formulario = document.getElementById("formulario");
+        const mensagem = document.getElementById("mensagem");
+
+        async function carregarContas() {
+            const resposta = await fetch(API);
+            const dados = await resposta.json();
+
+            lista.innerHTML = "";
+
+            if (dados.contas.length === 0) {
+                lista.innerHTML = '<li class="vazio">Nenhuma conta cadastrada.</li>';
+                return;
+            }
+
+            for (const conta of dados.contas) {
+                const item = document.createElement("li");
+                item.className = "conta-item" + (conta.paga ? " paga" : "");
+
+                const info = document.createElement("div");
+                info.className = "conta-info";
+
+                const desc = document.createElement("span");
+                desc.className = "conta-descricao";
+                desc.textContent = conta.descricao;
+
+                const badge = document.createElement("span");
+                badge.className = "badge " + (conta.paga ? "badge-paga" : "badge-pendente");
+                badge.textContent = conta.paga ? "Paga" : "Pendente";
+
+                const detalhes = document.createElement("div");
+                detalhes.className = "conta-detalhes";
+                detalhes.textContent = "Vencimento: " + conta.vencimento;
+
+                info.append(desc, badge, detalhes);
+
+                const valor = document.createElement("div");
+                valor.className = "conta-valor " + (conta.paga ? "paga" : "pendente");
+                valor.textContent = "R$ " + conta.valor.toFixed(2);
+
+                const acoes = document.createElement("div");
+                acoes.className = "conta-acoes";
+
+                const botaoPagar = document.createElement("button");
+                botaoPagar.className = "btn " + (conta.paga ? "btn-warning" : "btn-success");
+                botaoPagar.textContent = conta.paga ? "Reabrir" : "Pagar";
+                botaoPagar.onclick = () => alterarPaga(conta);
+
+                const botaoExcluir = document.createElement("button");
+                botaoExcluir.className = "btn btn-danger";
+                botaoExcluir.textContent = "Excluir";
+                botaoExcluir.onclick = () => excluirConta(conta.id);
+
+                acoes.append(botaoPagar, botaoExcluir);
+                item.append(info, valor, acoes);
+                lista.appendChild(item);
+            }
+        }
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+
+            const novaConta = {
+                descricao: document.getElementById("descricao").value,
+                valor: Number(document.getElementById("valor").value),
+                vencimento: document.getElementById("vencimento").value,
+            };
+
+            const resposta = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(novaConta),
+            });
+
+            if (resposta.status === 201) {
+                mensagem.textContent = "";
+                formulario.reset();
+                carregarContas();
+            } else {
+                const dados = await resposta.json();
+                mensagem.textContent = dados.erro;
+            }
+        });
+
+        async function alterarPaga(conta) {
+            await fetch(API + conta.id + "/", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paga: !conta.paga }),
+            });
+            carregarContas();
+        }
+
+        async function excluirConta(id) {
+            if (!confirm("Excluir esta conta?")) {
+                return;
+            }
+            await fetch(API + id + "/", { method: "DELETE" });
+            carregarContas();
+        }
+
+        carregarContas();
+    </script>
+</body>
+</html>
